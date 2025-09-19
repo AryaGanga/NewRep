@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Campus Spotlight • Events</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root{
+            --bg1:#a0c4ff; --bg2:#bdb2ff; --bg3:#ffc6ff; --bg4:#b5ead7;
+            --card:#fff; --ink:#222; --muted:#555; --chip:#06b6d4;
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink);
+            min-height:100vh; display:flex; flex-direction:column; align-items:center;
+            background: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg3), var(--bg4));
+            background-size: 400% 400%; animation: bg 12s ease infinite;
+        }
+        @keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+        .wrap{width:min(92%, 960px); margin:56px auto 48px}
+        .hero{background:#fbe3dc; padding:32px 24px; border-radius:20px; box-shadow:0 12px 30px rgba(0,0,0,.12); text-align:center}
+        h1{margin:0 0 6px}
+        .lead{margin:0; color:#444}
+        h2{margin:20px 0 10px; text-align:center}
+        .notice{color:#b91c1c; text-align:center; font-weight:700}
+        .event-list{display:grid; gap:14px; margin-top:12px}
+        .card{background:var(--card); padding:16px; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.08);
+              display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center}
+        .title{margin:0 0 6px; font-size:18px}
+        .desc{margin:0; color:var(--muted)}
+        .meta{text-align:right; min-width:180px}
+        .muted{color:#666; font-size:13px}
+        .chip{display:inline-block; padding:6px 10px; border-radius:12px; font-size:12px; font-weight:700; color:#fff; background:var(--chip)}
+        .btn{display:inline-block; margin-top:8px; text-decoration:none; color:#fff; background:#0ea5e9; padding:8px 12px; border-radius:12px; font-weight:700}
+        footer{margin:28px 0 18px; font-size:12px; opacity:.8; text-align:center}
+    </style>
+</head>
+<body>
+<main class="wrap">
+    <section class="hero">
+        <h1>Campus Spotlight</h1>
+        <p class="lead">Discover and participate in the most happening events on campus!</p>
+    </section>
+
+    <section>
+        <h2>Upcoming Events</h2>
+
+        <% if (request.getAttribute("home_error") != null) { %>
+            <div class="notice">Error loading events:
+                <%= esc(String.valueOf(request.getAttribute("home_error"))) %>
+            </div>
+        <% } %>
+
+        <% if (events.isEmpty()) { %>
+            <div class="notice" style="color:#333">No upcoming events (query returned 0 rows).</div>
+        <% } else { %>
+            <div class="event-list">
+                <%
+                    for (Map<String,Object> e : events) {
+                        String name = esc((String)e.get("name"));
+                        String desc = esc((String)e.getOrDefault("description",""));
+                        java.sql.Date d = (java.sql.Date)e.get("event_date");
+                        String datePretty = (d != null) ? sdf.format(d) : "";
+                        String time = esc((String)e.getOrDefault("time",""));
+                        String venue = esc((String)e.getOrDefault("venue",""));
+                        String idStr = String.valueOf(e.get("id"));
+                %>
+                <article class="card">
+                    <div>
+                        <h3 class="title"><%= name %></h3>
+                        <p class="desc"><%= desc.length() > 220 ? desc.substring(0,217) + "..." : desc %></p>
+                        <% if (!venue.isEmpty()) { %>
+                            <div class="muted">Venue: <span class="chip"><%= venue %></span></div>
+                        <% } %>
+                        <% if (!time.isEmpty()) { %>
+                            <div class="muted">Time: <%= time %></div>
+                        <% } %>
+                    </div>
+                    <div class="meta">
+                        <div class="muted"><%= datePretty %></div>
+                        <a class="btn" href="<%= ctx %>/event_details.jsp?id=<%= idStr %>">View</a>
+                    </div>
+                </article>
+                <% } %>
+            </div>
+        <% } %>
+    </section>
+
+    <footer>
+        Need help? <a href="<%= ctx %>/login.jsp">Log in</a> to manage your registrations.
+    </footer>
+</main>
+</body>
+</html>
